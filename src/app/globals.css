@@ -1,26 +1,225 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-primary: #101210;
+  --bg-surface: #181b18;
+  --bg-elevated: #1e221e;
+  --text-primary: #f4f4ef;
+  --text-secondary: #a1a69f;
+  --accent: #b7f36b;
+  --accent-ink: #101210;
+  --border-hairline: rgba(244, 244, 239, 0.11);
+  --border-strong: rgba(244, 244, 239, 0.22);
+  --border-accent: rgba(183, 243, 107, 0.45);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-power3: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --page-x: clamp(1rem, 3.6vw, 3.5rem);
+  --section-py: clamp(5.25rem, 9.5vw, 9.5rem);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-primary);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-foreground: var(--text-primary);
+  --color-muted: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --font-display: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-manrope), system-ui, sans-serif;
+    scroll-behavior: smooth;
+    color-scheme: dark;
+    overflow-x: clip;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Container & spacing rhythm */
+.studio-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--page-x);
+}
+
+.section-space {
+  padding-block: var(--section-py);
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: 5.5rem;
+}
+
+/* Editorial typography utilities */
+.font-display {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+.text-hero {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: clamp(3rem, 7.6vw, 7.15rem);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+
+.text-section-title {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: clamp(2.125rem, 4.7vw, 4.15rem);
+  line-height: 1.03;
+  letter-spacing: -0.032em;
+  font-weight: 500;
+}
+
+.text-subsection-title {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: clamp(1.5rem, 2.5vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  font-weight: 500;
+}
+
+.text-lead {
+  font-size: clamp(1.125rem, 1.55vw, 1.45rem);
+  line-height: 1.42;
+  letter-spacing: -0.012em;
+}
+
+/* Subtle architectural surface texture without neon gradients or blobs */
+.architectural-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(244, 244, 239, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 244, 239, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Underlined editorial link interaction inspired by fine typography */
+.editorial-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-primary);
+  text-decoration: none;
+  padding-bottom: 0.25rem;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background-color: rgba(244, 244, 239, 0.45);
+  transform-origin: left center;
+  transition:
+    transform 420ms var(--ease-power3),
+    background-color 320ms var(--ease-power3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .editorial-link:hover::after,
+  .editorial-link:focus-visible::after {
+    background-color: var(--accent);
+    transform: scaleX(1.03);
+  }
+}
+
+/* Nav link underline sweep */
+.nav-link-sweep {
+  position: relative;
+}
+
+.nav-link-sweep::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 1px;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 300ms var(--ease-power3);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link-sweep:hover::after,
+  .nav-link-sweep:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+  }
+}
+
+.nav-link-sweep[data-active="true"]::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* Fine-pointer card lift & preview scale */
+@media (hover: hover) and (pointer: fine) {
+  .hover-scale-preview {
+    transition: transform 650ms var(--ease-expo);
+  }
+
+  .group:hover .hover-scale-preview {
+    transform: scale(1.025);
+  }
+
+  .hover-shift-right {
+    transition: transform 480ms var(--ease-expo);
+  }
+
+  .group:hover .hover-shift-right {
+    transform: translateX(0.35rem);
+  }
+}
+
+/* Reduced motion fallback */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

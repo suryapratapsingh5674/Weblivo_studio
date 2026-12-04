@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14" fill="#101210" />
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" stroke="#F4F4EF" stroke-opacity="0.14" stroke-width="1.5" />
+  <!-- Weblivo stepped evolution mark: Build -> Evolve -> Grow -->
+  <path d="M13 44V34H23V44H13Z" stroke="#F4F4EF" stroke-opacity="0.45" stroke-width="2.5" />
+  <path d="M27 44V26H37V44H27Z" fill="#F4F4EF" />
+  <path d="M41 44V17H51V44H41Z" fill="#B7F36B" />
+  <path d="M16 28L31 19L46 13" stroke="#B7F36B" stroke-width="2.5" stroke-linecap="round" />
+  <circle cx="46" cy="13" r="2.75" fill="#B7F36B" />
+</svg>
