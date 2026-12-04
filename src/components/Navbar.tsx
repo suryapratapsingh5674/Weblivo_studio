@@ -13,6 +13,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { siteConfig } from "@/config/site";
 import { WeblivoLogo } from "./WeblivoLogo";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 const EXPO_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -317,8 +318,8 @@ export function Navbar() {
               ))}
             </nav>
 
-            <div className="mt-8 space-y-6 border-t border-[#F4F4EF]/12 pt-6">
-              <div className="flex flex-col gap-1">
+            <div className="mt-8 space-y-5 border-t border-[#F4F4EF]/12 pt-6">
+              <div className="flex flex-col gap-1.5">
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A69F]">
                   Direct Contact
                 </span>
@@ -328,16 +329,34 @@ export function Navbar() {
                 >
                   {siteConfig.contact.email}
                 </a>
+                <a
+                  href={siteConfig.contact.phoneHref}
+                  className="text-sm font-medium text-[#A1A69F] hover:text-[#F4F4EF]"
+                >
+                  {siteConfig.contact.phoneDisplay}
+                </a>
               </div>
 
-              <Link
-                href="/#contact"
-                onClick={handleContactClick}
-                className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#B7F36B] px-6 py-3.5 text-base font-semibold text-[#101210]"
-              >
-                <span>Let&apos;s Talk</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              <div className="grid grid-cols-1 gap-3">
+                <a
+                  href={siteConfig.contact.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex min-h-[50px] w-full items-center justify-center gap-2 rounded-full border border-[#B7F36B]/55 bg-[#181B18] px-6 py-3 text-base font-medium text-[#F4F4EF]"
+                >
+                  <WhatsAppIcon className="h-4 w-4 text-[#B7F36B]" />
+                  <span>Chat on WhatsApp</span>
+                </a>
+
+                <Link
+                  href="/#contact"
+                  onClick={handleContactClick}
+                  className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#B7F36B] px-6 py-3.5 text-base font-semibold text-[#101210]"
+                >
+                  <span>Let&apos;s Talk</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </motion.div>
         )}

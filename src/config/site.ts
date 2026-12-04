@@ -127,14 +127,19 @@ export const siteConfig = {
     portfolioLabel: "View Founder's Technical Portfolio",
     portfolioUrl:
       process.env.NEXT_PUBLIC_FOUNDER_PORTFOLIO_URL ||
-      "https://github.com/suryapratapsingh5674",
+      "https://portfolio-inky-one-tirikojxbc.vercel.app/",
   },
   contact: {
     heading: "Ready to take your business online?",
     supportingText:
       "Tell us briefly what your business needs. We'll get back to you with straightforward next steps.",
     primaryCta: "Start a Project",
-    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello@weblivo.studio",
+    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "hello.weblivo@gmail.com",
+    phoneDisplay: "+91 95579 66553",
+    phoneHref: "tel:+919557966553",
+    whatsappNumber: "919557966553",
+    whatsappUrl:
+      "https://wa.me/919557966553?text=Hi%20Weblivo%20Studio%2C%20I%27d%20like%20to%20discuss%20a%20project.",
     formEndpoint: process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "",
     needOptions: [
       "Business Website",

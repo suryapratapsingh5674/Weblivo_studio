@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { siteConfig } from "@/config/site";
 import { WeblivoLogo } from "./WeblivoLogo";
+import { WhatsAppIcon } from "./WhatsAppIcon";
 
 function useCurrentYear(): string {
   return useSyncExternalStore(
@@ -50,7 +51,7 @@ export function Footer() {
       <div className="studio-container">
         <div className="grid grid-cols-1 gap-10 border-b border-[#F4F4EF]/12 pb-12 lg:grid-cols-12">
           {/* Brand Summary */}
-          <div className="lg:col-span-5 space-y-4">
+          <div className="lg:col-span-4 space-y-4">
             <WeblivoLogo size="lg" />
             <p className="max-w-sm text-sm leading-relaxed text-[#A1A69F]">
               {siteConfig.brand.description}
@@ -108,25 +109,43 @@ export function Footer() {
           </div>
 
           {/* Contact CTA */}
-          <div className="lg:col-span-2 space-y-4">
+          <div className="lg:col-span-3 space-y-4">
             <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A69F]">
               Contact
             </h2>
 
             <div className="space-y-3">
-              <Link
-                href="/#contact"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#B7F36B] px-5 py-2.5 text-sm font-semibold text-[#101210] transition-colors hover:bg-[#c8f789]"
-              >
-                <span>Start a Project</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  href="/#contact"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#B7F36B] px-5 py-2.5 text-sm font-semibold text-[#101210] transition-colors hover:bg-[#c8f789]"
+                >
+                  <span>Start a Project</span>
+                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+
+                <a
+                  href={siteConfig.contact.whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#B7F36B]/45 bg-[#181B18] px-4 py-2.5 text-sm font-medium text-[#F4F4EF] transition-colors hover:border-[#B7F36B] hover:text-[#B7F36B]"
+                >
+                  <WhatsAppIcon className="h-4 w-4 text-[#B7F36B]" />
+                  <span>WhatsApp</span>
+                </a>
+              </div>
+              <div className="space-y-1.5">
                 <a
                   href={`mailto:${siteConfig.contact.email}`}
-                  className="text-sm text-[#A1A69F] transition-colors hover:text-[#F4F4EF]"
+                  className="block text-sm text-[#A1A69F] transition-colors hover:text-[#F4F4EF] break-all"
                 >
                   {siteConfig.contact.email}
+                </a>
+                <a
+                  href={siteConfig.contact.phoneHref}
+                  className="block text-sm text-[#A1A69F] transition-colors hover:text-[#F4F4EF]"
+                >
+                  {siteConfig.contact.phoneDisplay}
                 </a>
               </div>
             </div>
