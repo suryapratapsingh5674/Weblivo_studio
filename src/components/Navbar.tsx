@@ -55,7 +55,7 @@ export function Navbar() {
   useEffect(() => {
     if (!isHome) return;
 
-    const trackedIds = ["philosophy", "services", "work", "why-weblivo", "process", "about", "contact"];
+    const trackedIds = ["services", "work", "problems", "process", "about", "contact"];
     const navIds = new Set(siteConfig.navigation.map((item) => item.sectionId));
 
     let rafId = 0;
@@ -309,7 +309,7 @@ export function Navbar() {
                     className="flex min-h-[68px] items-center justify-between py-4 font-display text-[2.25rem] font-medium tracking-[-0.03em] text-[#F4F4EF] transition-colors active:text-[#B7F36B]"
                   >
                     <span>{item.label}</span>
-                    <span className="font-mono-tech text-xs text-[#A1A69F]">
+                    <span className="text-xs font-medium text-[#A1A69F]">
                       0{idx + 1}
                     </span>
                   </Link>
@@ -319,7 +319,7 @@ export function Navbar() {
 
             <div className="mt-8 space-y-6 border-t border-[#F4F4EF]/12 pt-6">
               <div className="flex flex-col gap-1">
-                <span className="font-mono-tech text-[0.7rem] uppercase tracking-[0.16em] text-[#A1A69F]">
+                <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A69F]">
                   Direct Contact
                 </span>
                 <a

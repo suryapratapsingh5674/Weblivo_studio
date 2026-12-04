@@ -12,8 +12,8 @@ export default function NotFoundPage() {
         className="flex flex-1 items-center justify-center py-32"
       >
         <div className="studio-container max-w-2xl space-y-6 text-center">
-          <span className="inline-block font-mono-tech text-xs uppercase tracking-[0.18em] text-[#B7F36B]">
-            404 // NOT FOUND
+          <span className="inline-block text-xs font-semibold uppercase tracking-[0.16em] text-[#B7F36B]">
+            404 — Page Not Found
           </span>
           <h1 className="text-section-title text-[#F4F4EF]">
             This page doesn&apos;t exist yet.
@@ -34,7 +34,7 @@ export default function NotFoundPage() {
               href="/work"
               className="inline-flex min-h-[46px] items-center rounded-full border border-[#F4F4EF]/20 px-6 py-3 text-sm font-medium text-[#F4F4EF] transition-colors hover:border-[#B7F36B]/55"
             >
-              View All Projects
+              Browse Concepts
             </Link>
           </div>
         </div>

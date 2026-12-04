@@ -7,28 +7,34 @@ import { siteConfig } from "@/config/site";
 
 interface FormValues {
   name: string;
-  email: string;
-  company: string;
-  projectType: string;
-  description: string;
+  businessName: string;
+  contactInfo: string;
+  need: string;
+  notes: string;
 }
 
 interface FormErrors {
   name?: string;
-  email?: string;
-  projectType?: string;
-  description?: string;
+  contactInfo?: string;
+  need?: string;
 }
 
 const INITIAL_VALUES: FormValues = {
   name: "",
-  email: "",
-  company: "",
-  projectType: siteConfig.contact.projectTypes[0],
-  description: "",
+  businessName: "",
+  contactInfo: "",
+  need: siteConfig.contact.needOptions[0],
+  notes: "",
 };
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function isValidContactInfo(value: string): boolean {
+  const trimmed = value.trim();
+  if (EMAIL_REGEX.test(trimmed)) return true;
+  const digits = trimmed.replace(/\D/g, "");
+  return digits.length >= 7;
+}
 
 export function ContactSection() {
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
@@ -37,23 +43,21 @@ export function ContactSection() {
     "idle" | "submitting" | "delivered" | "mailto-ready" | "error"
   >("idle");
   const [statusError, setStatusError] = useState("");
-  const [copiedEmail, setCopiedEmail] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
-  // Listen for pre-selected service inquiries from Services or Footer links
   useEffect(() => {
     const handleSelectType = (event: Event) => {
       const customEvent = event as CustomEvent<string>;
-      const chosenType = customEvent.detail;
+      const chosenNeed = customEvent.detail;
       if (
-        chosenType &&
-        (siteConfig.contact.projectTypes as readonly string[]).includes(
-          chosenType
+        chosenNeed &&
+        (siteConfig.contact.needOptions as readonly string[]).includes(
+          chosenNeed
         )
       ) {
-        setValues((prev) => ({ ...prev, projectType: chosenType }));
+        setValues((prev) => ({ ...prev, need: chosenNeed }));
         setStatus("idle");
         window.setTimeout(() => {
           nameInputRef.current?.focus();
@@ -72,31 +76,29 @@ export function ContactSection() {
   const validate = (form: FormValues): FormErrors => {
     const nextErrors: FormErrors = {};
     if (form.name.trim().length < 2) {
-      nextErrors.name = "Please enter your name (at least 2 characters).";
+      nextErrors.name = "Please enter your name.";
     }
-    if (!EMAIL_REGEX.test(form.email.trim())) {
-      nextErrors.email = "Please enter a valid email address.";
+    if (!isValidContactInfo(form.contactInfo)) {
+      nextErrors.contactInfo = "Please enter a valid email or phone number.";
     }
-    if (!form.projectType.trim()) {
-      nextErrors.projectType = "Please choose a project type.";
-    }
-    if (form.description.trim().length < 15) {
-      nextErrors.description =
-        "Please share a brief project outline (at least 15 characters).";
+    if (!form.need.trim()) {
+      nextErrors.need = "Please choose what you need.";
     }
     return nextErrors;
   };
 
   const buildMailtoHref = () => {
-    const subject = `[Weblivo Inquiry] ${values.projectType} — ${values.name.trim()}`;
+    const subject = `[Weblivo Inquiry] ${values.need}${
+      values.businessName.trim() ? ` — ${values.businessName.trim()}` : ""
+    }`;
     const bodyLines = [
       `Name: ${values.name.trim()}`,
-      `Email: ${values.email.trim()}`,
-      values.company.trim() ? `Company: ${values.company.trim()}` : null,
-      `Project Type: ${values.projectType}`,
-      "",
-      "Project Description:",
-      values.description.trim(),
+      values.businessName.trim()
+        ? `Business: ${values.businessName.trim()}`
+        : null,
+      `Contact: ${values.contactInfo.trim()}`,
+      `Need: ${values.need}`,
+      values.notes.trim() ? `\nDetails:\n${values.notes.trim()}` : null,
     ].filter(Boolean);
 
     return `mailto:${siteConfig.contact.email}?subject=${encodeURIComponent(
@@ -108,10 +110,12 @@ export function ContactSection() {
     return [
       `To: ${siteConfig.contact.email}`,
       `Name: ${values.name.trim()}`,
-      `Email: ${values.email.trim()}`,
-      values.company.trim() ? `Company: ${values.company.trim()}` : null,
-      `Project Type: ${values.projectType}`,
-      `Description: ${values.description.trim()}`,
+      values.businessName.trim()
+        ? `Business: ${values.businessName.trim()}`
+        : null,
+      `Contact: ${values.contactInfo.trim()}`,
+      `What they need: ${values.need}`,
+      values.notes.trim() ? `Notes: ${values.notes.trim()}` : null,
     ]
       .filter(Boolean)
       .join("\n");
@@ -127,7 +131,6 @@ export function ContactSection() {
       return;
     }
 
-    // If a live backend/form endpoint is configured via NEXT_PUBLIC_CONTACT_ENDPOINT, submit to it.
     if (siteConfig.contact.formEndpoint) {
       try {
         setStatus("submitting");
@@ -139,15 +142,15 @@ export function ContactSection() {
           },
           body: JSON.stringify({
             name: values.name.trim(),
-            email: values.email.trim(),
-            company: values.company.trim(),
-            projectType: values.projectType,
-            description: values.description.trim(),
+            businessName: values.businessName.trim(),
+            contactInfo: values.contactInfo.trim(),
+            need: values.need,
+            notes: values.notes.trim(),
           }),
         });
 
         if (!response.ok) {
-          throw new Error("Unable to submit inquiry to the configured endpoint.");
+          throw new Error("Could not submit right now. Please try email below.");
         }
 
         setStatus("delivered");
@@ -157,29 +160,18 @@ export function ContactSection() {
         setStatusError(
           err instanceof Error
             ? err.message
-            : "Something went wrong sending your message. You can still open your inquiry via email below."
+            : "Could not send right now. Please email us directly."
         );
       }
       return;
     }
 
-    // Honest fallback when no backend mail integration is connected:
     setStatus("mailto-ready");
   };
 
   const handleFocusForm = () => {
     nameInputRef.current?.focus();
     nameInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  };
-
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(siteConfig.contact.email);
-      setCopiedEmail(true);
-      window.setTimeout(() => setCopiedEmail(false), 2000);
-    } catch {
-      // Clipboard API unavailable
-    }
   };
 
   const handleCopySummary = async () => {
@@ -200,30 +192,29 @@ export function ContactSection() {
     >
       <div className="studio-container">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left Side: CTA & Direct Contact Info */}
+          {/* Left: Clear Conversion CTA */}
           <SectionReveal className="lg:col-span-5 flex flex-col justify-between space-y-8">
             <div className="space-y-5">
-              <span className="inline-block font-mono-tech text-xs uppercase tracking-[0.16em] text-[#B7F36B]">
-                LET&apos;S TALK
+              <span className="inline-block text-xs font-semibold uppercase tracking-[0.14em] text-[#B7F36B]">
+                Get Started
               </span>
               <h2
                 id="contact-heading"
                 className="text-section-title text-[#F4F4EF]"
               >
-                Have something in mind? Let&apos;s build it.
+                {siteConfig.contact.heading}
               </h2>
               <p className="max-w-md text-base leading-relaxed text-[#A1A69F]">
-                Whether you&apos;re starting with an idea or ready to improve an
-                existing digital product, let&apos;s talk.
+                {siteConfig.contact.supportingText}
               </p>
 
               <div className="pt-2">
                 <button
                   type="button"
                   onClick={handleFocusForm}
-                  className="group inline-flex min-h-[48px] items-center gap-2.5 rounded-full bg-[#B7F36B] px-6 py-3 text-[0.9375rem] font-semibold text-[#101210] transition-all duration-300 hover:bg-[#c8f789] active:scale-[0.98]"
+                  className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#B7F36B] px-6 py-3 text-[0.9375rem] font-semibold text-[#101210] transition-all duration-300 hover:bg-[#c8f789] active:scale-[0.98]"
                 >
-                  <span>Start a Project</span>
+                  <span>{siteConfig.contact.primaryCta}</span>
                   <ArrowUpRight
                     className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
@@ -232,50 +223,21 @@ export function ContactSection() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#F4F4EF]/10 bg-[#181B18] p-6 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono-tech text-[0.7rem] uppercase tracking-[0.15em] text-[#A1A69F]">
-                  Direct Email
-                </span>
-                <span className="font-mono-tech text-[0.68rem] text-[#A1A69F]/80">
-                  Direct studio inbox
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href={`mailto:${siteConfig.contact.email}`}
-                  className="inline-flex items-center gap-2 font-display text-lg font-medium text-[#F4F4EF] transition-colors hover:text-[#B7F36B]"
-                >
-                  <Mail className="h-4 w-4 text-[#B7F36B]" aria-hidden="true" />
-                  <span>{siteConfig.contact.email}</span>
-                </a>
-
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#F4F4EF]/15 px-3 py-1.5 text-xs font-medium text-[#A1A69F] transition-colors hover:border-[#B7F36B]/50 hover:text-[#F4F4EF]"
-                >
-                  {copiedEmail ? (
-                    <>
-                      <Check
-                        className="h-3.5 w-3.5 text-[#B7F36B]"
-                        aria-hidden="true"
-                      />
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Copy</span>
-                    </>
-                  )}
-                </button>
-              </div>
+            <div className="rounded-2xl border border-[#F4F4EF]/10 bg-[#181B18] p-5 space-y-2">
+              <span className="block text-xs font-medium text-[#A1A69F]">
+                Prefer direct email?
+              </span>
+              <a
+                href={`mailto:${siteConfig.contact.email}`}
+                className="inline-flex items-center gap-2 font-display text-lg font-medium text-[#F4F4EF] transition-colors hover:text-[#B7F36B]"
+              >
+                <Mail className="h-4 w-4 text-[#B7F36B]" aria-hidden="true" />
+                <span>{siteConfig.contact.email}</span>
+              </a>
             </div>
           </SectionReveal>
 
-          {/* Right Side: Validated Contact Form */}
+          {/* Right: Short 4-Field Business Inquiry Form */}
           <SectionReveal delay={0.08} className="lg:col-span-7">
             <div className="rounded-2xl border border-[#F4F4EF]/12 bg-[#181B18] p-6 sm:p-8 lg:p-10">
               {status === "delivered" ? (
@@ -287,23 +249,23 @@ export function ContactSection() {
                     <Check className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <h3 className="font-display text-2xl font-medium text-[#F4F4EF]">
-                    Inquiry received.
+                    Thanks — we received your note.
                   </h3>
                   <p className="text-sm leading-relaxed text-[#A1A69F]">
-                    Thank you for reaching out to Weblivo Studio. Your inquiry
-                    was submitted to the configured contact endpoint.
+                    We&apos;ll follow up shortly with simple next steps for
+                    your business.
                   </p>
                   <button
                     type="button"
                     onClick={() => setStatus("idle")}
                     className="inline-flex min-h-[44px] items-center rounded-full border border-[#F4F4EF]/20 px-5 py-2.5 text-sm font-medium text-[#F4F4EF] hover:border-[#B7F36B]"
                   >
-                    Send another inquiry
+                    Send another message
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} noValidate className="space-y-6">
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="space-y-2">
                       <label
                         htmlFor="contact-name"
@@ -343,148 +305,111 @@ export function ContactSection() {
 
                     <div className="space-y-2">
                       <label
-                        htmlFor="contact-email"
+                        htmlFor="contact-business"
                         className="block text-sm font-medium text-[#F4F4EF]"
                       >
-                        Email <span className="text-[#B7F36B]">*</span>
-                      </label>
-                      <input
-                        id="contact-email"
-                        name="email"
-                        type="email"
-                        autoComplete="email"
-                        value={values.email}
-                        onChange={(e) => {
-                          setValues({ ...values, email: e.target.value });
-                          if (errors.email)
-                            setErrors({ ...errors, email: undefined });
-                        }}
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={
-                          errors.email ? "contact-email-error" : undefined
-                        }
-                        placeholder="you@company.com"
-                        className="min-h-[48px] w-full rounded-xl border border-[#F4F4EF]/14 bg-[#101210] px-4 py-3 text-sm text-[#F4F4EF] placeholder:text-[#A1A69F]/60 transition-colors focus:border-[#B7F36B] focus:outline-none"
-                      />
-                      {errors.email && (
-                        <p
-                          id="contact-email-error"
-                          role="alert"
-                          className="text-xs text-[#f87171]"
-                        >
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="contact-company"
-                        className="block text-sm font-medium text-[#F4F4EF]"
-                      >
-                        Company{" "}
+                        Business name{" "}
                         <span className="text-xs font-normal text-[#A1A69F]">
                           (optional)
                         </span>
                       </label>
                       <input
-                        id="contact-company"
-                        name="company"
+                        id="contact-business"
+                        name="businessName"
                         type="text"
                         autoComplete="organization"
-                        value={values.company}
+                        value={values.businessName}
                         onChange={(e) =>
-                          setValues({ ...values, company: e.target.value })
+                          setValues({ ...values, businessName: e.target.value })
                         }
-                        placeholder="Company or venture name"
+                        placeholder="Cafe, clinic, gym, or shop"
                         className="min-h-[48px] w-full rounded-xl border border-[#F4F4EF]/14 bg-[#101210] px-4 py-3 text-sm text-[#F4F4EF] placeholder:text-[#A1A69F]/60 transition-colors focus:border-[#B7F36B] focus:outline-none"
                       />
-                    </div>
-
-                    <div className="space-y-2">
-                      <label
-                        htmlFor="contact-project-type"
-                        className="block text-sm font-medium text-[#F4F4EF]"
-                      >
-                        Project type <span className="text-[#B7F36B]">*</span>
-                      </label>
-                      <select
-                        id="contact-project-type"
-                        name="projectType"
-                        value={values.projectType}
-                        onChange={(e) => {
-                          setValues({ ...values, projectType: e.target.value });
-                          if (errors.projectType)
-                            setErrors({ ...errors, projectType: undefined });
-                        }}
-                        aria-invalid={Boolean(errors.projectType)}
-                        aria-describedby={
-                          errors.projectType
-                            ? "contact-project-type-error"
-                            : undefined
-                        }
-                        className="min-h-[48px] w-full rounded-xl border border-[#F4F4EF]/14 bg-[#101210] px-4 py-3 text-sm text-[#F4F4EF] transition-colors focus:border-[#B7F36B] focus:outline-none"
-                      >
-                        {siteConfig.contact.projectTypes.map((type) => (
-                          <option
-                            key={type}
-                            value={type}
-                            className="bg-[#101210] text-[#F4F4EF]"
-                          >
-                            {type}
-                          </option>
-                        ))}
-                      </select>
-                      {errors.projectType && (
-                        <p
-                          id="contact-project-type-error"
-                          role="alert"
-                          className="text-xs text-[#f87171]"
-                        >
-                          {errors.projectType}
-                        </p>
-                      )}
                     </div>
                   </div>
 
                   <div className="space-y-2">
                     <label
-                      htmlFor="contact-description"
+                      htmlFor="contact-info"
                       className="block text-sm font-medium text-[#F4F4EF]"
                     >
-                      Project description{" "}
+                      Email or phone number{" "}
                       <span className="text-[#B7F36B]">*</span>
                     </label>
-                    <textarea
-                      id="contact-description"
-                      name="description"
-                      rows={4}
-                      value={values.description}
+                    <input
+                      id="contact-info"
+                      name="contactInfo"
+                      type="text"
+                      value={values.contactInfo}
                       onChange={(e) => {
-                        setValues({ ...values, description: e.target.value });
-                        if (errors.description)
-                          setErrors({ ...errors, description: undefined });
+                        setValues({ ...values, contactInfo: e.target.value });
+                        if (errors.contactInfo)
+                          setErrors({ ...errors, contactInfo: undefined });
                       }}
-                      aria-invalid={Boolean(errors.description)}
+                      aria-invalid={Boolean(errors.contactInfo)}
                       aria-describedby={
-                        errors.description
-                          ? "contact-description-error"
-                          : undefined
+                        errors.contactInfo ? "contact-info-error" : undefined
                       }
-                      placeholder="Tell us what you are looking to build or improve, key goals, and any timeline you have in mind."
-                      className="w-full rounded-xl border border-[#F4F4EF]/14 bg-[#101210] px-4 py-3 text-sm leading-relaxed text-[#F4F4EF] placeholder:text-[#A1A69F]/60 transition-colors focus:border-[#B7F36B] focus:outline-none"
+                      placeholder="you@yourbusiness.com or phone number"
+                      className="min-h-[48px] w-full rounded-xl border border-[#F4F4EF]/14 bg-[#101210] px-4 py-3 text-sm text-[#F4F4EF] placeholder:text-[#A1A69F]/60 transition-colors focus:border-[#B7F36B] focus:outline-none"
                     />
-                    {errors.description && (
+                    {errors.contactInfo && (
                       <p
-                        id="contact-description-error"
+                        id="contact-info-error"
                         role="alert"
                         className="text-xs text-[#f87171]"
                       >
-                        {errors.description}
+                        {errors.contactInfo}
                       </p>
                     )}
+                  </div>
+
+                  <div className="space-y-3">
+                    <span className="block text-sm font-medium text-[#F4F4EF]">
+                      What do you need? <span className="text-[#B7F36B]">*</span>
+                    </span>
+                    <div
+                      role="radiogroup"
+                      aria-label="What do you need?"
+                      className="flex flex-wrap gap-2"
+                    >
+                      {siteConfig.contact.needOptions.map((option) => {
+                        const selected = values.need === option;
+                        return (
+                          <button
+                            key={option}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            onClick={() => {
+                              setValues({ ...values, need: option });
+                              if (errors.need)
+                                setErrors({ ...errors, need: undefined });
+                            }}
+                            className={`min-h-[38px] rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                              selected
+                                ? "border-[#B7F36B] bg-[#B7F36B] text-[#101210]"
+                                : "border-[#F4F4EF]/16 bg-[#101210] text-[#A1A69F] hover:border-[#F4F4EF]/35 hover:text-[#F4F4EF]"
+                            }`}
+                          >
+                            {option}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <textarea
+                      id="contact-notes"
+                      name="notes"
+                      rows={3}
+                      aria-label="Brief details about what you need"
+                      value={values.notes}
+                      onChange={(e) =>
+                        setValues({ ...values, notes: e.target.value })
+                      }
+                      placeholder="Optional: Share a sentence about your business or timeline."
+                      className="w-full rounded-xl border border-[#F4F4EF]/14 bg-[#101210] px-4 py-3 text-sm leading-relaxed text-[#F4F4EF] placeholder:text-[#A1A69F]/60 transition-colors focus:border-[#B7F36B] focus:outline-none"
+                    />
                   </div>
 
                   {status === "error" && statusError && (
@@ -503,13 +428,12 @@ export function ContactSection() {
                     >
                       <div className="space-y-1.5">
                         <div className="font-display text-base font-medium text-[#F4F4EF]">
-                          Your project brief is validated and ready to send.
+                          Your message is ready to send.
                         </div>
                         <p className="text-xs leading-relaxed text-[#A1A69F]">
-                          No automated email backend is connected in this
-                          environment yet — nothing was silently sent in the
-                          background. Open your pre-filled email draft or copy
-                          your inquiry summary below.
+                          This preview isn&apos;t linked to an automated inbox
+                          yet. Click below to open your pre-filled email, or
+                          copy your message details.
                         </p>
                       </div>
 
@@ -519,7 +443,7 @@ export function ContactSection() {
                           className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#B7F36B] px-5 py-2.5 text-sm font-semibold text-[#101210] transition-colors hover:bg-[#c8f789]"
                         >
                           <Mail className="h-4 w-4" aria-hidden="true" />
-                          <span>Open in Email App</span>
+                          <span>Send via Email App</span>
                         </a>
 
                         <button
@@ -533,12 +457,12 @@ export function ContactSection() {
                                 className="h-4 w-4 text-[#B7F36B]"
                                 aria-hidden="true"
                               />
-                              <span>Summary Copied</span>
+                              <span>Copied</span>
                             </>
                           ) : (
                             <>
                               <Copy className="h-4 w-4" aria-hidden="true" />
-                              <span>Copy Inquiry Details</span>
+                              <span>Copy Details</span>
                             </>
                           )}
                         </button>
@@ -546,11 +470,11 @@ export function ContactSection() {
                     </div>
                   )}
 
-                  <div className="flex flex-col gap-4 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:items-center sm:justify-between">
                     <p className="text-xs text-[#A1A69F]">
                       {siteConfig.contact.formEndpoint
-                        ? "Submits directly to our configured studio inbox."
-                        : "Prepares a validated, pre-filled email draft in your mail app."}
+                        ? "Sends directly to Weblivo Studio."
+                        : "Prepares a pre-filled email draft you can send right away."}
                     </p>
 
                     <button
@@ -562,7 +486,7 @@ export function ContactSection() {
                       <span>
                         {status === "submitting"
                           ? "Sending..."
-                          : "Prepare Project Inquiry"}
+                          : "Send Message"}
                       </span>
                     </button>
                   </div>

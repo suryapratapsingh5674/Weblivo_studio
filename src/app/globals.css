@@ -27,7 +27,6 @@
   --color-accent-ink: var(--accent-ink);
   --font-display: var(--font-space-grotesk), system-ui, sans-serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 @layer base {
@@ -86,10 +85,6 @@ footer[id] {
 /* Editorial typography utilities */
 .font-display {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
-}
-
-.font-mono-tech {
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
 }
 
 .text-hero {

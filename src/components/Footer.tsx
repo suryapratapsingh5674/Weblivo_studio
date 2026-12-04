@@ -15,11 +15,10 @@ function useCurrentYear(): string {
   );
 }
 
-const SERVICE_TO_PROJECT_TYPE: Record<string, string> = {
-  "Website Development": "Website Development",
-  "Web Applications": "Custom Web Application",
-  "UI/UX & Digital Design": "UI/UX & Digital Design",
-  "AI & Automation": "AI & Automation",
+const SERVICE_TO_NEED: Record<string, string> = {
+  "Website Development": "Business Website",
+  "Web Application Development": "Custom Business Tool",
+  "AI & Business Automation": "AI & Automation",
 };
 
 export function Footer() {
@@ -32,10 +31,10 @@ export function Footer() {
   );
 
   const handleServiceJump = (serviceTitle: string) => {
-    const mappedType = SERVICE_TO_PROJECT_TYPE[serviceTitle] || serviceTitle;
+    const mappedNeed = SERVICE_TO_NEED[serviceTitle] || "Not Sure Yet";
     if (isHome) {
       window.dispatchEvent(
-        new CustomEvent("weblivo:select-project-type", { detail: mappedType })
+        new CustomEvent("weblivo:select-project-type", { detail: mappedNeed })
       );
       const servicesSection = document.getElementById("services");
       servicesSection?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -47,26 +46,26 @@ export function Footer() {
   };
 
   return (
-    <footer className="bg-[#101210] pt-16 sm:pt-20 pb-8 overflow-hidden">
+    <footer className="bg-[#101210] pt-16 pb-8 overflow-hidden">
       <div className="studio-container">
-        <div className="grid grid-cols-1 gap-12 border-b border-[#F4F4EF]/12 pb-14 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 border-b border-[#F4F4EF]/12 pb-12 lg:grid-cols-12">
           {/* Brand Summary */}
-          <div className="lg:col-span-5 space-y-5">
+          <div className="lg:col-span-5 space-y-4">
             <WeblivoLogo size="lg" />
             <p className="max-w-sm text-sm leading-relaxed text-[#A1A69F]">
               {siteConfig.brand.description}
             </p>
-            <p className="font-display text-lg font-medium tracking-[-0.02em] text-[#B7F36B]">
+            <p className="font-display text-base font-medium text-[#B7F36B]">
               {siteConfig.brand.tagline}
             </p>
           </div>
 
-          {/* Navigation Links */}
-          <div className="lg:col-span-2 space-y-4">
-            <h2 className="font-mono-tech text-[0.7rem] uppercase tracking-[0.16em] text-[#A1A69F]">
-              Navigation
+          {/* Navigation */}
+          <div className="lg:col-span-2 space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A69F]">
+              Explore
             </h2>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2 text-sm">
               {siteConfig.navigation.map((item) => (
                 <li key={item.sectionId}>
                   <Link
@@ -82,18 +81,18 @@ export function Footer() {
                   href="/work"
                   className="inline-flex min-h-[36px] items-center text-[#F4F4EF]/85 transition-colors hover:text-[#B7F36B]"
                 >
-                  All Projects
+                  All Concepts
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Services Links */}
-          <div className="lg:col-span-3 space-y-4">
-            <h2 className="font-mono-tech text-[0.7rem] uppercase tracking-[0.16em] text-[#A1A69F]">
+          {/* 3 Services */}
+          <div className="lg:col-span-3 space-y-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A69F]">
               Services
             </h2>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-2 text-sm">
               {siteConfig.services.map((service) => (
                 <li key={service.id}>
                   <Link
@@ -108,10 +107,10 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Contact CTA & Configured Socials */}
-          <div className="lg:col-span-2 space-y-5">
-            <h2 className="font-mono-tech text-[0.7rem] uppercase tracking-[0.16em] text-[#A1A69F]">
-              Connect
+          {/* Contact CTA */}
+          <div className="lg:col-span-2 space-y-4">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.14em] text-[#A1A69F]">
+              Contact
             </h2>
 
             <div className="space-y-3">
@@ -133,7 +132,7 @@ export function Footer() {
             </div>
 
             {configuredSocials.length > 0 && (
-              <ul className="space-y-2 pt-2 text-sm">
+              <ul className="space-y-1.5 pt-1 text-sm">
                 {configuredSocials.map((social) => (
                   <li key={social.label}>
                     <a
@@ -152,18 +151,8 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Monumental Architectural Wordmark */}
-        <div
-          aria-hidden="true"
-          className="select-none py-8 sm:py-10 overflow-hidden"
-        >
-          <div className="font-display text-[clamp(3.75rem,17vw,14.5rem)] font-semibold leading-[0.84] tracking-[-0.045em] text-[#F4F4EF]/[0.055] text-center whitespace-nowrap">
-            WEBLIVO
-          </div>
-        </div>
-
         {/* Bottom Copyright & Back-to-top Bar */}
-        <div className="flex flex-col-reverse items-start justify-between gap-4 border-t border-[#F4F4EF]/10 pt-6 text-xs text-[#A1A69F] sm:flex-row sm:items-center">
+        <div className="flex flex-col-reverse items-start justify-between gap-4 pt-6 text-xs text-[#A1A69F] sm:flex-row sm:items-center">
           <p>
             © {year} {siteConfig.brand.name}. {siteConfig.brand.tagline}
           </p>
