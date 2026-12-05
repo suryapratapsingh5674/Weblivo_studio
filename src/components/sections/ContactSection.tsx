@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Check, Copy, Mail, Phone, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { CalBookingCard } from "@/components/CalBookingCard";
 import { SectionReveal } from "@/components/Reveal";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { siteConfig } from "@/config/site";
@@ -209,10 +210,10 @@ export function ContactSection() {
       className="section-space border-b border-[#F4F4EF]/10"
     >
       <div className="studio-container">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-14">
-          {/* Left: Clear Conversion CTA */}
-          <SectionReveal className="lg:col-span-5 flex flex-col justify-between space-y-8">
-            <div className="space-y-5">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10">
+          {/* Left: Clear Conversion CTA & Cal.com 15-Min Booking Card */}
+          <SectionReveal className="lg:col-span-5 flex flex-col justify-between gap-6">
+            <div className="space-y-4">
               <span className="inline-block text-xs font-semibold uppercase tracking-[0.14em] text-[#B7F36B]">
                 Get Started
               </span>
@@ -226,11 +227,11 @@ export function ContactSection() {
                 {siteConfig.contact.supportingText}
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
                   onClick={handleFocusForm}
-                  className="group inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#B7F36B] px-6 py-3 text-[0.9375rem] font-semibold text-[#101210] transition-all duration-300 hover:bg-[#c8f789] active:scale-[0.98]"
+                  className="group inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#F4F4EF] px-5 py-2.5 text-sm font-semibold text-[#101210] transition-all duration-300 hover:bg-[#B7F36B] active:scale-[0.98]"
                 >
                   <span>{siteConfig.contact.primaryCta}</span>
                   <ArrowUpRight
@@ -243,7 +244,7 @@ export function ContactSection() {
                   href={siteConfig.contact.whatsappUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#B7F36B]/50 bg-[#181B18] px-5 py-3 text-[0.9375rem] font-medium text-[#F4F4EF] transition-colors hover:border-[#B7F36B] hover:bg-[#1E221E] hover:text-[#B7F36B]"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-[#B7F36B]/50 bg-[#181B18] px-5 py-2.5 text-sm font-medium text-[#F4F4EF] transition-colors hover:border-[#B7F36B] hover:bg-[#1E221E] hover:text-[#B7F36B]"
                 >
                   <WhatsAppIcon className="h-4 w-4 text-[#B7F36B]" />
                   <span>Chat on WhatsApp</span>
@@ -251,32 +252,12 @@ export function ContactSection() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#F4F4EF]/10 bg-[#181B18] p-5 space-y-3.5">
-              <span className="block text-xs font-medium text-[#A1A69F]">
-                Prefer to reach out directly?
-              </span>
-              <div className="flex flex-col gap-2.5">
-                <a
-                  href={`mailto:${siteConfig.contact.email}`}
-                  className="inline-flex items-center gap-2.5 font-display text-base sm:text-lg font-medium text-[#F4F4EF] transition-colors hover:text-[#B7F36B] break-all"
-                >
-                  <Mail className="h-4 w-4 shrink-0 text-[#B7F36B]" aria-hidden="true" />
-                  <span>{siteConfig.contact.email}</span>
-                </a>
-                <a
-                  href={siteConfig.contact.phoneHref}
-                  className="inline-flex items-center gap-2.5 font-display text-base sm:text-lg font-medium text-[#F4F4EF] transition-colors hover:text-[#B7F36B]"
-                >
-                  <Phone className="h-4 w-4 shrink-0 text-[#B7F36B]" aria-hidden="true" />
-                  <span>{siteConfig.contact.phoneDisplay}</span>
-                </a>
-              </div>
-            </div>
+            <CalBookingCard />
           </SectionReveal>
 
           {/* Right: Short 4-Field Business Inquiry Form */}
-          <SectionReveal delay={0.08} className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#F4F4EF]/12 bg-[#181B18] p-6 sm:p-8 lg:p-10">
+          <SectionReveal delay={0.08} className="lg:col-span-7 flex">
+            <div className="flex w-full flex-col justify-between rounded-2xl border border-[#F4F4EF]/12 bg-[#181B18] p-6 sm:p-8 lg:p-9">
               {status === "delivered" ? (
                 <div
                   role="status"
@@ -542,6 +523,70 @@ export function ContactSection() {
             </div>
           </SectionReveal>
         </div>
+
+        {/* Direct Email, Phone & WhatsApp Strip */}
+        <SectionReveal delay={0.12} className="mt-6">
+          <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#F4F4EF]/10 bg-[#181B18]/70 p-5 sm:grid-cols-3 sm:items-center">
+            <a
+              href={`mailto:${siteConfig.contact.email}`}
+              className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:text-[#B7F36B]"
+            >
+              <Mail
+                className="h-4 w-4 shrink-0 text-[#B7F36B]"
+                aria-hidden="true"
+              />
+              <div className="min-w-0">
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#A1A69F]">
+                  Email
+                </div>
+                <div className="truncate font-display text-sm sm:text-base font-medium text-[#F4F4EF]">
+                  {siteConfig.contact.email}
+                </div>
+              </div>
+            </a>
+
+            <a
+              href={siteConfig.contact.phoneHref}
+              className="flex items-center gap-3 rounded-xl px-2 py-1.5 transition-colors hover:text-[#B7F36B] sm:border-x sm:border-[#F4F4EF]/10 sm:px-5"
+            >
+              <Phone
+                className="h-4 w-4 shrink-0 text-[#B7F36B]"
+                aria-hidden="true"
+              />
+              <div>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-[#A1A69F]">
+                  Call Directly
+                </div>
+                <div className="font-display text-sm sm:text-base font-medium text-[#F4F4EF]">
+                  {siteConfig.contact.phoneDisplay}
+                </div>
+              </div>
+            </a>
+
+            <a
+              href={siteConfig.contact.whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 transition-colors hover:text-[#B7F36B] sm:pl-4"
+            >
+              <div className="flex items-center gap-3">
+                <WhatsAppIcon className="h-4 w-4 shrink-0 text-[#B7F36B]" />
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-[#A1A69F]">
+                    WhatsApp
+                  </div>
+                  <div className="font-display text-sm sm:text-base font-medium text-[#F4F4EF]">
+                    Direct WhatsApp Chat
+                  </div>
+                </div>
+              </div>
+              <ArrowUpRight
+                className="h-4 w-4 shrink-0 text-[#B7F36B]"
+                aria-hidden="true"
+              />
+            </a>
+          </div>
+        </SectionReveal>
       </div>
     </section>
   );

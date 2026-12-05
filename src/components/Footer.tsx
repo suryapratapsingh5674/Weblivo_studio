@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, ArrowUpRight } from "lucide-react";
+import { ArrowUp, ArrowUpRight, Calendar } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
@@ -116,13 +116,15 @@ export function Footer() {
 
             <div className="space-y-3">
               <div className="flex flex-wrap gap-2.5">
-                <Link
-                  href="/#contact"
+                <a
+                  href={siteConfig.contact.cal.bookingUrl}
+                  target="_blank"
+                  rel="noreferrer"
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#B7F36B] px-5 py-2.5 text-sm font-semibold text-[#101210] transition-colors hover:bg-[#c8f789]"
                 >
-                  <span>Start a Project</span>
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
+                  <Calendar className="h-4 w-4" aria-hidden="true" />
+                  <span>Book 15-Min Call</span>
+                </a>
 
                 <a
                   href={siteConfig.contact.whatsappUrl}

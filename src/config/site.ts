@@ -140,6 +140,14 @@ export const siteConfig = {
     whatsappNumber: "919557966553",
     whatsappUrl:
       "https://wa.me/919557966553?text=Hi%20Weblivo%20Studio%2C%20I%27d%20like%20to%20discuss%20a%20project.",
+    cal: {
+      calLink: "weblivostudio-hc9ro7/15min",
+      bookingUrl: "https://cal.com/weblivostudio-hc9ro7/15min",
+      durationLabel: "15 min",
+      title: "Book a 15-Min Discovery Call",
+      description:
+        "Pick a time that works for you to talk through your website, goals, and timeline directly.",
+    },
     formEndpoint: process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "",
     needOptions: [
       "Business Website",
