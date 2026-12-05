@@ -78,7 +78,19 @@ async function ConceptDetailBody({
             </p>
           </div>
 
-          <div className="lg:col-span-4 flex lg:justify-end">
+          <div className="lg:col-span-4 flex flex-wrap gap-3 lg:justify-end">
+            {concept.liveUrl && (
+              <a
+                href={concept.liveUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-[#B7F36B]/55 bg-[#181B18] px-5 py-3 text-sm font-semibold text-[#B7F36B] transition-colors hover:border-[#B7F36B] hover:bg-[#1E221E]"
+              >
+                <span>Visit Live Demo</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+
             <Link
               href="/#contact"
               className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-[#B7F36B] px-6 py-3 text-sm font-semibold text-[#101210] transition-colors hover:bg-[#c8f789]"
@@ -93,7 +105,7 @@ async function ConceptDetailBody({
       {/* Large Clean Website Mockup Showcase */}
       <div className="rounded-2xl border border-[#F4F4EF]/12 bg-[#181B18] p-4 sm:p-7">
         <div className="mx-auto max-w-4xl">
-          <ProjectPreview concept={concept} priority />
+          <ProjectPreview concept={concept} priority detail />
         </div>
       </div>
 

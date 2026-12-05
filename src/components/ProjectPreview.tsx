@@ -5,12 +5,62 @@ import type { BusinessConcept } from "@/config/projects";
 export function ProjectPreview({
   concept,
   priority = false,
+  detail = false,
 }: {
   concept: BusinessConcept;
   priority?: boolean;
+  detail?: boolean;
 }) {
+  const imageSizes = detail
+    ? "(max-width: 1024px) 100vw, 896px"
+    : "(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 600px";
+
   if (concept.mockup.layout === "dashboard") {
     return <BusinessDashboardMockup concept={concept} />;
+  }
+
+  const useScreenshot =
+    concept.mockup.layout === "screenshot" ||
+    (detail && Boolean(concept.detailScreenshot));
+
+  if (useScreenshot) {
+    const screenshotSrc = detail
+      ? concept.detailScreenshot ?? concept.image
+      : concept.image;
+    const screenshotAlt = detail
+      ? concept.detailScreenshotAlt ?? concept.imageAlt ?? concept.name
+      : concept.imageAlt ?? concept.name;
+
+    return (
+      <div className="overflow-hidden rounded-xl border border-[#F4F4EF]/12 bg-[#101210]">
+        <div className="flex items-center justify-between gap-2 border-b border-[#F4F4EF]/10 bg-[#151815] px-3.5 py-2.5">
+          <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+            <span className="h-2 w-2 rounded-full bg-[#F4F4EF]/20" />
+            <span className="h-2 w-2 rounded-full bg-[#F4F4EF]/20" />
+            <span className="h-2 w-2 rounded-full bg-[#F4F4EF]/20" />
+          </div>
+          <span className="rounded-full bg-[#101210] px-3 py-0.5 text-[11px] text-[#B7F36B] truncate max-w-[200px]">
+            {concept.mockup.domain}
+          </span>
+          <span className="text-[10px] font-medium text-[#A1A69F] whitespace-nowrap shrink-0">
+            {concept.label}
+          </span>
+        </div>
+
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#FFF9ED]">
+          {screenshotSrc && (
+            <Image
+              src={screenshotSrc}
+              alt={screenshotAlt}
+              fill
+              priority={priority}
+              sizes={imageSizes}
+              className="hover-scale-preview object-cover object-top"
+            />
+          )}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -38,7 +88,7 @@ export function ProjectPreview({
             alt={concept.imageAlt ?? concept.name}
             fill
             priority={priority}
-            sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 600px"
+            sizes={imageSizes}
             className="hover-scale-preview object-cover"
           />
         )}

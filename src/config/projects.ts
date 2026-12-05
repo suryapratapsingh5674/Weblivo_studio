@@ -12,8 +12,11 @@ export interface BusinessConcept {
   label: "Concept Project" | "Demo Project";
   featured: boolean;
   shortDescription: string;
+  liveUrl?: string;
   image?: string;
   imageAlt?: string;
+  detailScreenshot?: string;
+  detailScreenshotAlt?: string;
   mockup: {
     domain: string;
     brandMark: string;
@@ -23,7 +26,7 @@ export interface BusinessConcept {
     primaryButton: string;
     secondaryInfo: string;
     themeAccent: string;
-    layout: "photo-website" | "dashboard";
+    layout: "photo-website" | "dashboard" | "screenshot";
   };
   goalSummary: string;
   includedFeatures: string[];
@@ -32,36 +35,40 @@ export interface BusinessConcept {
 
 export const businessConcepts: BusinessConcept[] = [
   {
-    slug: "hearth-and-sage",
-    name: "Hearth & Sage Bistro",
+    slug: "amrit-zayka",
+    name: "Amrit Zayka",
     category: "Restaurants & Cafes",
-    label: "Concept Project",
+    label: "Demo Project",
     featured: true,
     shortDescription:
-      "Warm restaurant website highlighting seasonal menus, opening hours, and one-tap table reservations.",
+      "Live restaurant demo website featuring a searchable 50+ item menu, direct WhatsApp ordering, and Google Maps directions.",
+    liveUrl: "https://amritzayka.vercel.app/",
     image: "/images/concepts/restaurant.jpg",
     imageAlt:
-      "Contemporary bistro dining table with plated seasonal dishes and warm candlelight",
+      "Warm restaurant dining cover showcasing the Amrit Zayka demo concept",
+    detailScreenshot: "/images/concepts/amrit-zayka.png",
+    detailScreenshotAlt:
+      "Live screenshot of the Amrit Zayka Punjabi vegetarian restaurant website",
     mockup: {
-      domain: "hearthandsage.example",
-      brandMark: "Hearth & Sage",
-      navLinks: ["Menu", "Private Dining", "Visit"],
-      heroHeadline: "Seasonal dishes, served nightly.",
-      heroSubline: "Fresh local ingredients, open Tue–Sun from 5 PM.",
-      primaryButton: "Reserve a Table",
-      secondaryInfo: "142 Oak Street · Walk-ins welcome",
-      themeAccent: "#E2A856",
+      domain: "amritzayka.vercel.app",
+      brandMark: "Amrit Zayka",
+      navLinks: ["Specialties", "Menu", "Visit Us"],
+      heroHeadline: "Dil Punjabi. Bhookh Bhi.",
+      heroSubline: "Pure vegetarian Punjabi cafe in Bhopal with 50+ dishes.",
+      primaryButton: "Explore Menu",
+      secondaryInfo: "Ayodhya Bypass, Bhopal · Pure Veg",
+      themeAccent: "#F5C928",
       layout: "photo-website",
     },
     goalSummary:
-      "Designed to help neighborhood restaurants replace static PDF menus and missed calls with an inviting site where guests check hours, browse dishes, and book a table in seconds.",
+      "A live restaurant demo crafted for a pure-vegetarian Punjabi cafe in Bhopal — pairing inviting food photography with a searchable menu, clear pricing, direct WhatsApp ordering, and Google Maps directions.",
     includedFeatures: [
-      "Easy-to-read mobile menu without zooming PDFs",
-      "Prominent table reservation and phone call actions",
-      "Opening hours, address, and parking notes up front",
-      "Private dining and group event enquiry form",
+      "Searchable menu with category filters and clear pricing across 50+ items",
+      "Direct WhatsApp and click-to-call actions built for mobile guests",
+      "Embedded Google Maps location and one-tap directions",
+      "Fast, appetizing hero and signature dish showcase",
     ],
-    audienceFit: "Restaurants, cafes, bakeries, and hospitality venues",
+    audienceFit: "Restaurants, cafes, bakeries, and local hospitality venues",
   },
   {
     slug: "cedarwood-clinic",

@@ -86,14 +86,28 @@ export function WorkArchiveClient() {
                 </div>
               </div>
 
-              <div className="mt-5 px-1 border-t border-[#F4F4EF]/10 pt-4">
+              <div className="mt-5 px-1 flex flex-wrap items-center justify-between gap-4 border-t border-[#F4F4EF]/10 pt-4">
                 <Link
                   href={`/work/${concept.slug}`}
                   className="editorial-link min-h-[42px] text-sm font-medium text-[#F4F4EF]"
                 >
-                  <span>Explore Concept</span>
+                  <span>
+                    {concept.liveUrl ? "View Details" : "Explore Concept"}
+                  </span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
+
+                {concept.liveUrl && (
+                  <a
+                    href={concept.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[42px] items-center gap-1.5 text-sm font-semibold text-[#B7F36B] transition-opacity hover:opacity-85"
+                  >
+                    <span>Visit Live Demo</span>
+                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                )}
               </div>
             </article>
           </SectionReveal>
